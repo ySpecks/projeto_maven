@@ -1,0 +1,37 @@
+image: maven:3.9.6-eclipse-temurin-17
+
+stages:
+  - build
+  - test  
+  - deploy
+
+cache:
+  paths:
+    - .m2/repository
+
+build:
+  stage: build
+  script:
+    - mvn clean compile
+  artifacts:
+    paths:
+      - target/classes/
+
+test:
+  stage: test
+  script:
+    - mvn test
+  artifacts:
+    reports:
+      junit: '**/target/surefire-reports/TEST-*.xml'
+    paths:
+      - target/surefire-reports/
+
+deploy:
+  stage: deploy
+  script:
+    - echo "🚀 DEPLOY SIMULADO PARA PRODUÇÃO"
+    - echo "Artefatos em: $(pwd)/target/"
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  when: manual
